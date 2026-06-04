@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генератор КП — Samruk Business Academy</title>
+<style>
+  :root {
+    --primary: #1a3a5c;
+    --accent: #c8a84b;
+    --light-bg: #f4f6f9;
+    --border: #d0d7e2;
+    --text: #1e2d3d;
+    --muted: #6b7a8d;
+    --white: #ffffff;
+    --danger: #c0392b;
+    --success: #27ae60;
+    --sidebar-w: 400px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--light-bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px; color: var(--primary);
+    flex-shrink: 0;
+  }
+  .topbar-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .topbar-sub { font-size: 11px; opacity: .75; }
+  .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: opacity .15s, transform .1s;
+    display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: .88; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary { background: var(--accent); color: var(--primary); }
+  .btn-outline { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.5); }
+  .btn-outline:hover { background: rgba(255,255,255,.1); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-pdf { background: #e74c3c; color: #fff; }
+  .btn-word { background: #2980b9; color: #fff; }
+  .btn-excel { background: var(--success); color: #fff; }
+  .btn-sm { padding: 5px 11px; font-size: 12px; }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    height: calc(100vh - 62px);
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: 320px;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .sidebar::-webkit-scrollbar { width: 5px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .sidebar-section {
+    border-bottom: 1px solid var(--border);
+    padding: 16px;
+  }
+  .sidebar-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sidebar-section-title svg { width: 14px; height: 14px; }
+
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color .15s;
+    font-family: inherit;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .field textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+
+  .field-row { display: flex; gap: 8px; }
+  .field-row .field { flex: 1; }
+
+  /* Presets */
+  .presets-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .preset-btn {
+    background: var(--light-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all .15s;
+  }
+  .preset-btn:hover { border-color: var(--primary); background: #e8eef6; }
+  .preset-btn-title { font-size: 12px; font-weight: 700; color: var(--primary); }
+  .preset-btn-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Services table in form */
+  .services-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .services-table th {
+    background: var(--light-bg);
+    padding: 6px 8px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .services-table td { border: 1px solid var(--border); padding: 0; }
+  .services-table td input {
+    width: 100%;
+    padding: 6px 8px;
+    border: none;
+    font-size: 12px;
+    background: transparent;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .services-table td input:focus { outline: none; background: #f0f4ff; }
+  .services-table .del-row {
+    width: 26px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--danger);
+    font-size: 16px;
+    font-weight: 700;
+    padding: 0 6px;
+    line-height: 1;
+  }
+
+  /* ── PREVIEW PANEL ── */
+  .preview-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background: #e2e6ee;
+  }
+  .preview-panel::-webkit-scrollbar { width: 6px; }
+  .preview-panel::-webkit-scrollbar-thumb { background: #b0b8c8; border-radius: 4px; }
+
+  /* ── DOCUMENT ── */
+  .doc {
+    background: #fff;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    box-shadow: 0 4px 24px rgba(0,0,0,.15);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .doc-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 28px 36px 22px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .doc-header-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .doc-logo-circle {
+    width: 52px; height: 52px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 20px; color: var(--primary);
+    flex-shrink: 0;
+  }
+  .doc-org-name { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .doc-org-sub { font-size: 11px; opacity: .7; margin-top: 3px; }
+  .doc-header-meta { text-align: right; font-size: 12px; opacity: .85; line-height: 1.8; }
+  .doc-header-meta strong { font-size: 14px; font-weight: 700; opacity: 1; }
+
+  .doc-body { padding: 28px 36px; }
+
+  .doc-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--primary);
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 10px;
+    margin-bottom: 22px;
+  }
+
+  .doc-to-block {
+    background: var(--light-bg);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .doc-to-block strong { color: var(--primary); }
+
+  .doc-greeting {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 18px;
+  }
+
+  .doc-section-head {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--primary);
+    margin: 22px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  .doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .doc-table th {
+    background: var(--primary);
+    color: #fff;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .doc-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .doc-table tr:nth-child(even) td { background: var(--light-bg); }
+  .doc-table td:first-child { font-weight: 600; color: var(--muted); width: 40%; }
+
+  .doc-table.price-table th:nth-child(3),
+  .doc-table.price-table th:nth-child(4),
+  .doc-table.price-table td:nth-child(3),
+  .doc-table.price-table td:nth-child(4) { text-align: right; }
+  .doc-table.price-table th:nth-child(2),
+  .doc-table.price-table td:nth-child(2) { text-align: center; }
+
+  .doc-total {
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 0 0 4px 4px;
+    margin-top: -1px;
+  }
+  .doc-total-label { font-size: 14px; font-weight: 700; }
+  .doc-total-sum { font-size: 18px; font-weight: 800; color: var(--accent); }
+
+  .doc-about {
+    background: #f0f4f9;
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--text);
+    margin-top: 4px;
+  }
+  .doc-about-title {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .doc-program {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre-line;
+    background: #fafbfd;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+
+  .doc-contacts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    font-size: 12.5px;
+    line-height: 1.8;
+  }
+  .doc-contact-item { display: flex; gap: 8px; align-items: flex-start; }
+  .doc-contact-icon { color: var(--accent); font-weight: 700; flex-shrink: 0; width: 14px; }
+
+  .doc-sign {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .doc-sign-block { line-height: 1.8; }
+  .doc-sign-line {
+    border-bottom: 1px solid var(--text);
+    width: 180px;
+    margin: 24px 0 4px;
+  }
+  .doc-sign-block strong { color: var(--text); font-size: 13px; }
+
+  .doc-footer {
+    background: var(--primary);
+    padding: 14px 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: rgba(255,255,255,.65);
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .doc-footer a { color: var(--accent); text-decoration: none; }
+
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+    letter-spacing: .03em;
+  }
+
+  .validity-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 10px;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    body { background: #fff; }
+    .topbar, .sidebar, .preview-panel > :not(.doc) { display: none !important; }
+    .layout { display: block; height: auto; }
+    .preview-panel { background: #fff; padding: 0; }
+    .doc { box-shadow: none; max-width: 100%; border-radius: 0; }
+    .doc-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .doc-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .doc-total { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .doc-footer { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 820px) {
+    .layout { flex-direction: column; height: auto; overflow: visible; }
+    .sidebar { width: 100%; min-width: unset; border-right: none; border-bottom: 2px solid var(--border); max-height: 60vh; }
+    .preview-panel { padding: 12px; }
+    .doc-header { flex-direction: column; gap: 12px; }
+    .doc-header-meta { text-align: left; }
+    .doc-body { padding: 16px; }
+    .doc-contacts { grid-template-columns: 1fr; }
+    .doc-sign { flex-direction: column; gap: 20px; }
+    .doc-footer { padding: 12px 16px; }
+    .doc-title { font-size: 16px; }
+  }
+
+  @media (max-width: 480px) {
+    :root { --sidebar-w: 100%; }
+    .topbar { padding: 10px 14px; }
+    .topbar-actions { gap: 4px; }
+    .btn { padding: 7px 10px; font-size: 12px; }
+  }
+
+  /* Notification */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0,0,0,.25);
+    z-index: 9999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .3s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-left: 4px solid var(--success); }
+  .toast.error { border-left: 4px solid var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">S</div>
+    <div>
+      <div class="topbar-title">Генератор коммерческих предложений</div>
+      <div class="topbar-sub">Samruk Business Academy</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-outline btn-sm" onclick="saveData()">💾 Сохранить</button>
+    <button class="btn btn-danger btn-sm" onclick="resetData()">✖ Сбросить</button>
+    <button class="btn btn-pdf btn-sm" onclick="exportPDF()">📄 PDF</button>
+    <button class="btn btn-word btn-sm" onclick="exportWord()">📝 Word</button>
+    <button class="btn btn-excel btn-sm" onclick="exportExcel()">📊 Excel</button>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- PRESETS -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Готовые примеры
+      </div>
+      <div class="presets-grid" id="presetsGrid"></div>
+    </div>
+
+    <!-- ПОЛУЧАТЕЛЬ -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">👤 Получатель</div>
+      <div class="field">
+        <label>Название компании</label>
+        <input type="text" id="fCompany" placeholder="АО «Казахтелеком»" oninput="render()">
+      </div>
+      <div class="field">
+        <label>Контактное лицо</label>
+        <input type="text" id="fContact" placeholder="Иванов Иван Иванович" oninput="render()">
+      </div>
+      <div class="field">
+        <label>Должность</label>
+        <input type="text" id="fPosition" placeholder="Директор по персоналу" oninput="render()">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>№ предложения</label>
+          <input type="text" id="fKpNum" placeholder="КП-2025-001" oninput="render()">
+        </div>
+        <div class="field">
+          <label>Дата</label>
+          <input type="date" id="fDate" oninput="render()">
+        </div>
+      </div>
+    </div>
+
+    <!-- МЕРОПРИЯТИЕ -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">🎯 Мероприятие</div>
+      <div class="field">
+        <label>Тип мероприятия</label>
+        <select id="fEventType" onchange="render()">
+          <option value="Корпоративный семинар">Корпоративный семинар</option>
+          <option value="Форум">Форум</option>
+          <option value="Стратегическая сессия">Стратегическая сессия</option>
+          <option value="Мастер-класс">Мастер-класс</option>
+          <option value="Бизнес-тренинг">Бизнес-тренинг</option>
+          <option value="Воркшоп">Воркшоп</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Тема мероприятия</label>
+        <input type="text" id="fTopic" placeholder="Управление проектами: Agile и PMI" oninput="render()">
+      </div>
+      <div class="field">
+        <label>Тренер / Спикер</label>
+        <input type="text" id="fTrainer" placeholder="Сейткали Мырзахан, MBA" oninput="render()">
+      </div>
+      <div class="field">
+        <label>Период проведения</label>
+        <input type="text" id="fPeriod" placeholder="15–16 мая 2025 г." oninput="render()">
+      </div>
+      <div class="field">
+        <label>Место проведения</label>
+        <input type="text" id="fVenue" placeholder="г. Астана, отель Hilton, зал «Берел»" oninput="render()">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Продолжительность</label>
+          <input type="text" id="fDuration" placeholder="2 дня / 16 часов" oninput="render()">
+        </div>
+        <div class="field">
+          <label>Участников (чел.)</label>
+          <input type="number" id="fParticipants" placeholder="25" min="1" oninput="render()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Программа / описание</label>
+        <textarea id="fProgram" rows="5" placeholder="День 1: Введение в управление проектами&#10;День 2: Практические кейсы и воркшоп" oninput="render()"></textarea>
+      </div>
+    </div>
+
+    <!-- СТОИМОСТЬ -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">💰 Стоимость услуг (KZT)</div>
+      <table class="services-table">
+        <thead>
+          <tr>
+            <th style="width:42%">Услуга</th>
+            <th style="width:10%">Кол.</th>
+            <th style="width:24%">Цена за ед.</th>
+            <th style="width:10%"></th>
+          </tr>
+        </thead>
+        <tbody id="servicesBody"></tbody>
+      </table>
+      <button class="btn btn-outline btn-sm" style="margin-top:8px; color:var(--primary); border-color:var(--border);" onclick="addServiceRow()">+ Добавить услугу</button>
+    </div>
+
+    <!-- ДОПОЛНИТЕЛЬНО -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">📋 Дополнительно</div>
+      <div class="field">
+        <label>Дополнительные условия / примечания</label>
+        <textarea id="fNotes" rows="3" placeholder="Оплата производится в течение 5 рабочих дней..." oninput="render()"></textarea>
+      </div>
+      <div class="field">
+        <label>Срок действия КП (дней)</label>
+        <input type="number" id="fValidity" placeholder="30" min="1" oninput="render()">
+      </div>
+    </div>
+
+  </div><!-- /sidebar -->
+
+  <!-- PREVIEW -->
+  <div class="preview-panel">
+    <div class="doc" id="docPreview"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── PRESETS DATA ──
+const PRESETS = [
+  {
+    id: 'p1',
+    label: 'АО «Казахтелеком» — Семинар',
+    sub: 'Проектное управление • 2 дня',
+    data: {
+      fCompany: 'АО «Казахтелеком»',
+      fContact: 'Бекова Гульнара Сериковна',
+      fPosition: 'Директор Департамента развития персонала',
+      fKpNum: 'КП-2025-041',
+      fDate: '2025-04-10',
+      fEventType: 'Корпоративный семинар',
+      fTopic: 'Управление проектами: методологии Agile, Scrum и PMI',
+      fTrainer: 'Сейткали Мырзахан, PMP, MBA — старший тренер SBA',
+      fPeriod: '20–21 мая 2025 г.',
+      fVenue: 'г. Астана, офис АО «Казахтелеком», конференц-зал «Алтын»',
+      fDuration: '2 дня / 16 академических часов',
+      fParticipants: '30',
+      fProgram: 'День 1 (10:00–18:00):\n• Введение в проектное управление\n• Методология PMBoK: ключевые процессы\n• Практикум: декомпозиция задач проекта\n\nДень 2 (09:00–17:00):\n• Agile и Scrum: философия и инструменты\n• Управление рисками и стейкхолдерами\n• Кейс-сессия: разбор реальных проектов\n• Итоговое тестирование и выдача сертификатов',
+      fNotes: 'Оплата производится в течение 5 рабочих дней с момента подписания договора. Включает: методические материалы, кофе-паузы, сертификаты SBA.',
+      fValidity: '30',
+      services: [
+        { name: 'Разработка и проведение семинара (2 дня)', qty: '1', price: '950000' },
+        { name: 'Методические материалы (на участника)', qty: '30', price: '8500' },
+        { name: 'Сертификаты SBA (участник)', qty: '30', price: '3000' },
+      ]
+    }
+  },
+  {
+    id: 'p2',
+    label: 'КМГ РД — Стратегическая сессия',
+    sub: 'Стратегия компании • 1 день',
+    data: {
+      fCompany: 'АО «КазМунайГаз — Разведка Добыча»',
+      fContact: 'Нурлан Жаксыбеков',
+      fPosition: 'Первый заместитель Председателя Правления',
+      fKpNum: 'КП-2025-057',
+      fDate: '2025-05-03',
+      fEventType: 'Стратегическая сессия',
+      fTopic: 'Стратегическое планирование 2026–2030: новые горизонты роста',
+      fTrainer: 'Айгерим Сатыбалды, PhD — ведущий бизнес-стратег SBA',
+      fPeriod: '12 июня 2025 г.',
+      fVenue: 'г. Алматы, отель «The Ritz-Carlton», зал «Казахстан»',
+      fDuration: '1 день / 8 часов',
+      fParticipants: '15',
+      fProgram: '09:00–10:00: Регистрация и приветственный кофе\n10:00–12:30: Анализ текущего положения компании (SWOT, PESTLE)\n12:30–13:30: Обед\n13:30–15:30: Формирование стратегических инициатив (World Café)\n15:30–16:00: Кофе-пауза\n16:00–18:00: Согласование приоритетов и дорожной карты\n18:00–18:30: Подведение итогов, следующие шаги',
+      fNotes: 'Стоимость включает: фасилитацию сессии, подготовку итогового отчёта, презентационные материалы. Проезд и размещение тренера — за счёт заказчика.',
+      fValidity: '14',
+      services: [
+        { name: 'Фасилитация стратегической сессии', qty: '1', price: '1800000' },
+        { name: 'Подготовка итогового отчёта', qty: '1', price: '350000' },
+        { name: 'Презентационные материалы', qty: '15', price: '12000' },
+      ]
+    }
+  },
+  {
+    id: 'p3',
+    label: 'Самрук-Энерго — Мастер-класс',
+    sub: 'Лидерство и управление • 4 часа',
+    data: {
+      fCompany: 'АО «Самрук-Энерго»',
+      fContact: 'Дина Сейткалиева',
+      fPosition: 'HR-директор',
+      fKpNum: 'КП-2025-063',
+      fDate: '2025-05-15',
+      fEventType: 'Мастер-класс',
+      fTopic: 'Эмоциональный интеллект и лидерство нового поколения',
+      fTrainer: 'Тимур Ахметов, ICF-коуч, тренер SBA',
+      fPeriod: '27 мая 2025 г., 10:00–14:00',
+      fVenue: 'г. Астана, корпоративный учебный центр АО «Самрук-Энерго»',
+      fDuration: '4 академических часа',
+      fParticipants: '20',
+      fProgram: '10:00–10:30: Знакомство и диагностика эмоционального интеллекта\n10:30–12:00: Теоретическая часть — модели EI, их влияние на эффективность\n12:00–12:15: Кофе-пауза\n12:15–13:30: Практические упражнения и ролевые игры\n13:30–14:00: Рефлексия, Q&A, раздача материалов',
+      fNotes: 'Участники получают авторские материалы и доступ к онлайн-инструментам оценки EI на 3 месяца.',
+      fValidity: '21',
+      services: [
+        { name: 'Проведение мастер-класса (4 часа)', qty: '1', price: '450000' },
+        { name: 'Авторские раздаточные материалы', qty: '20', price: '5500' },
+        { name: 'Онлайн-доступ к инструментам EI (3 мес.)', qty: '20', price: '7000' },
+      ]
+    }
+  },
+  {
+    id: 'p4',
+    label: 'Forte Bank — Форум',
+    sub: 'Инновации в финансах • 2 дня',
+    data: {
+      fCompany: 'АО «Forte Bank»',
+      fContact: 'Максат Ержанов',
+      fPosition: 'Управляющий директор по инновациям',
+      fKpNum: 'КП-2025-079',
+      fDate: '2025-06-01',
+      fEventType: 'Форум',
+      fTopic: 'FinTech-форум: Цифровая трансформация банковского сектора Казахстана',
+      fTrainer: 'Модератор — Алия Нурмагамбетова, MBA; спикеры приглашаются заказчиком',
+      fPeriod: '18–19 июня 2025 г.',
+      fVenue: 'г. Алматы, Конгресс-центр «Almaty Tower», зал «Meridian»',
+      fDuration: '2 дня / 14 часов',
+      fParticipants: '80',
+      fProgram: 'День 1:\n• Пленарная сессия: глобальные тренды FinTech\n• Панельная дискуссия: регуляторная среда и цифровые активы\n• Воркшоп: бизнес-модели цифрового банкинга\n\nДень 2:\n• Питч-сессия: стартапы и инновации\n• Мастер-класс по Design Thinking для банков\n• Нетворкинг-сессия и подведение итогов',
+      fNotes: 'Организационное сопровождение, регистрация участников, техническое обеспечение — в стоимость включены. Кофе-паузы и обеды — дополнительно по фактическим расходам.',
+      fValidity: '30',
+      services: [
+        { name: 'Организация и проведение форума (2 дня)', qty: '1', price: '3500000' },
+        { name: 'Модерация форума (2 дня)', qty: '1', price: '800000' },
+        { name: 'Программа и методические материалы', qty: '80', price: '9000' },
+        { name: 'Техническое обеспечение (аудио/видео)', qty: '1', price: '350000' },
+      ]
+    }
+  },
+  {
+    id: 'p5',
+    label: 'КазТрансОйл — Тренинг',
+    sub: 'Эффективные коммуникации • 1 день',
+    data: {
+      fCompany: 'АО «КазТрансОйл»',
+      fContact: 'Сабина Ахметова',
+      fPosition: 'Начальник отдела обучения и развития',
+      fKpNum: 'КП-2025-085',
+      fDate: '2025-06-05',
+      fEventType: 'Бизнес-тренинг',
+      fTopic: 'Эффективные деловые коммуникации и переговоры',
+      fTrainer: 'Жанна Сериккалиева, тренер-консультант SBA',
+      fPeriod: '25 июня 2025 г.',
+      fVenue: 'г. Астана, учебный центр АО «КазТрансОйл», ул. Бейбітшілік, 21',
+      fDuration: '1 день / 8 часов',
+      fParticipants: '18',
+      fProgram: '09:00–09:30: Знакомство, диагностика коммуникационного стиля\n09:30–11:30: Основы деловой коммуникации: вербальный и невербальный уровни\n11:30–11:45: Кофе-пауза\n11:45–13:00: Техники активного слушания и убедительной речи\n13:00–14:00: Обед\n14:00–16:00: Переговоры: стратегии, типичные ошибки, практика\n16:00–17:30: Конфликт-менеджмент в деловой среде\n17:30–18:00: Итоги, обратная связь, сертификаты',
+      fNotes: 'В стоимость включены: методические материалы, сертификаты, кофе-паузы. Обед — за счёт заказчика.',
+      fValidity: '20',
+      services: [
+        { name: 'Разработка программы тренинга', qty: '1', price: '200000' },
+        { name: 'Проведение тренинга (8 часов)', qty: '1', price: '550000' },
+        { name: 'Раздаточные материалы', qty: '18', price: '6000' },
+        { name: 'Именные сертификаты SBA', qty: '18', price: '2500' },
+      ]
+    }
+  }
+];
+
+// ── STATE ──
+let state = {};
+let services = [];
+
+// ── INIT ──
+function init() {
+  // Render presets
+  const grid = document.getElementById('presetsGrid');
+  PRESETS.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.innerHTML = `<div class="preset-btn-title">${p.label}</div><div class="preset-btn-sub">${p.sub}</div>`;
+    btn.onclick = () => loadPreset(p);
+    grid.appendChild(btn);
+  });
+
+  // Load from localStorage or load first preset
+  const saved = localStorage.getItem('sba_kp_state');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      state = parsed.state || {};
+      services = parsed.services || [];
+      applyState();
+    } catch(e) { loadPreset(PRESETS[0]); }
+  } else {
+    loadPreset(PRESETS[0]);
+  }
+
+  // Set today as default date if empty
+  if (!document.getElementById('fDate').value) {
+    document.getElementById('fDate').value = new Date().toISOString().split('T')[0];
+  }
+}
+
+function loadPreset(p) {
+  const d = p.data;
+  Object.keys(d).forEach(k => {
+    const el = document.getElementById(k);
+    if (el) el.value = d[k];
+  });
+  services = (d.services || []).map(s => ({...s}));
+  renderServicesForm();
+  render();
+  showToast(`Загружен пример: ${p.label}`, 'success');
+}
+
+function applyState() {
+  Object.keys(state).forEach(k => {
+    const el = document.getElementById(k);
+    if (el) el.value = state[k];
+  });
+  renderServicesForm();
+  render();
+}
+
+function getState() {
+  const ids = ['fCompany','fContact','fPosition','fKpNum','fDate','fEventType','fTopic','fTrainer','fPeriod','fVenue','fDuration','fParticipants','fProgram','fNotes','fValidity'];
+  const s = {};
+  ids.forEach(id => { s[id] = (document.getElementById(id)||{}).value || ''; });
+  return s;
+}
+
+// ── SERVICES ──
+function renderServicesForm() {
+  const tbody = document.getElementById('servicesBody');
+  tbody.innerHTML = '';
+  services.forEach((srv, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" value="${esc(srv.name)}" placeholder="Услуга" oninput="services[${i}].name=this.value;render()"></td>
+      <td><input type="number" value="${esc(srv.qty)}" placeholder="1" min="1" oninput="services[${i}].qty=this.value;render()"></td>
+      <td><input type="text" value="${esc(srv.price)}" placeholder="500000" oninput="services[${i}].price=this.value;render()"></td>
+      <td><button class="del-row" onclick="removeService(${i})">×</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function addServiceRow() {
+  services.push({ name: '', qty: '1', price: '' });
+  renderServicesForm();
+}
+
+function removeService(i) {
+  services.splice(i, 1);
+  renderServicesForm();
+  render();
+}
+
+function esc(s) { return String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── FORMATTING ──
+function fmt(n) {
+  const num = parseFloat(String(n).replace(/\s/g,'')) || 0;
+  return num.toLocaleString('ru-RU') + ' ₸';
+}
+
+function calcTotal() {
+  return services.reduce((sum, s) => {
+    const qty = parseFloat(s.qty) || 0;
+    const price = parseFloat(String(s.price).replace(/\s/g,'')) || 0;
+    return sum + qty * price;
+  }, 0);
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function getValidityDate(dateStr, days) {
+  if (!dateStr || !days) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + parseInt(days));
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+// ── RENDER DOCUMENT ──
+function render() {
+  const s = getState();
+  const total = calcTotal();
+  const validityDate = getValidityDate(s.fDate, s.fValidity);
+
+  // Greeting pronoun heuristic
+  const contact = s.fContact.trim();
+  const greeting = contact ? `Уважаем${detectGender(contact)}  ${contact}!` : 'Уважаемые коллеги!';
+
+  // Services rows
+  let srvRows = services.map(srv => {
+    const qty = parseFloat(srv.qty) || 0;
+    const price = parseFloat(String(srv.price).replace(/\s/g,'')) || 0;
+    const subtotal = qty * price;
+    return `
+      <tr>
+        <td>${htmlEsc(srv.name) || '<em style="color:#aaa">—</em>'}</td>
+        <td style="text-align:center">${qty || '—'}</td>
+        <td style="text-align:right">${price ? fmt(price) : '—'}</td>
+        <td style="text-align:right;font-weight:700">${subtotal ? fmt(subtotal) : '—'}</td>
+      </tr>
+    `;
+  }).join('');
+
+  if (!srvRows) {
+    srvRows = `<tr><td colspan="4" style="text-align:center;color:#aaa;padding:16px">Услуги не добавлены</td></tr>`;
+  }
+
+  const program = s.fProgram ? `<div class="doc-program">${htmlEsc(s.fProgram)}</div>` : '<p style="color:#aaa;font-size:13px">Программа не заполнена</p>';
+
+  const html = `
+    <div class="doc-header">
+      <div class="doc-header-logo">
+        <div class="doc-logo-circle">S</div>
+        <div>
+          <div class="doc-org-name">Частное учреждение<br>«Samruk Business Academy»</div>
+          <div class="doc-org-sub">Корпоративное обучение и развитие</div>
+        </div>
+      </div>
+      <div class="doc-header-meta">
+        <div><strong>${htmlEsc(s.fKpNum) || 'КП-2025-000'}</strong></div>
+        <div>от ${formatDate(s.fDate)}</div>
+        <div style="margin-top:6px"><span class="badge">${htmlEsc(s.fEventType)}</span></div>
+      </div>
+    </div>
+
+    <div class="doc-body">
+      <div class="doc-title">Коммерческое предложение</div>
+
+      <div class="doc-to-block">
+        <strong>Кому:</strong> ${htmlEsc(s.fCompany) || '<em>Название компании</em>'}<br>
+        ${s.fContact ? `<strong>Контактное лицо:</strong> ${htmlEsc(s.fContact)}` : ''}
+        ${s.fPosition ? `, ${htmlEsc(s.fPosition)}` : ''}
+        ${(s.fContact || s.fPosition) ? '<br>' : ''}
+        <strong>От:</strong> Частное учреждение «Samruk Business Academy»
+      </div>
+
+      <p class="doc-greeting">
+        ${greeting}<br><br>
+        Частное учреждение «Samruk Business Academy» (далее — Академия) рада предложить Вам услуги в сфере корпоративного обучения и развития персонала. Настоящее коммерческое предложение подготовлено с учётом Ваших потребностей и специфики деятельности компании.
+      </p>
+
+      <div class="doc-section-head">Предмет предложения</div>
+      <div class="doc-to-block" style="border-color:var(--primary)">
+        <strong>${htmlEsc(s.fEventType)}:</strong> «${htmlEsc(s.fTopic) || 'Тема мероприятия'}»
+      </div>
+
+      <div class="doc-section-head">Детали мероприятия</div>
+      <table class="doc-table">
+        <tbody>
+          <tr><td>Тип мероприятия</td><td>${htmlEsc(s.fEventType)}</td></tr>
+          <tr><td>Тема</td><td><strong>${htmlEsc(s.fTopic) || '—'}</strong></td></tr>
+          <tr><td>Тренер / Спикер</td><td>${htmlEsc(s.fTrainer) || '—'}</td></tr>
+          <tr><td>Период проведения</td><td><strong>${htmlEsc(s.fPeriod) || '—'}</strong></td></tr>
+          <tr><td>Место проведения</td><td>${htmlEsc(s.fVenue) || '—'}</td></tr>
+          <tr><td>Продолжительность</td><td>${htmlEsc(s.fDuration) || '—'}</td></tr>
+          <tr><td>Количество участников</td><td>${s.fParticipants ? s.fParticipants + ' чел.' : '—'}</td></tr>
+        </tbody>
+      </table>
+
+      <div class="doc-section-head">Программа мероприятия</div>
+      ${program}
+
+      <div class="doc-section-head">Стоимость услуг</div>
+      <table class="doc-table price-table">
+        <thead>
+          <tr>
+            <th>Наименование услуги</th>
+            <th style="text-align:center">Кол-во</th>
+            <th style="text-align:right">Цена за ед.</th>
+            <th style="text-align:right">Сумма</th>
+          </tr>
+        </thead>
+        <tbody>${srvRows}</tbody>
+      </table>
+      <div class="doc-total">
+        <span class="doc-total-label">Итого к оплате:</span>
+        <span class="doc-total-sum">${fmt(total)}</span>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin-top:8px">* НДС не предусмотрен. Оплата в соответствии с договором.</p>
+
+      ${s.fNotes ? `
+      <div class="doc-section-head">Условия и примечания</div>
+      <div class="doc-program">${htmlEsc(s.fNotes)}</div>
+      ` : ''}
+
+      <div class="doc-section-head">О Samruk Business Academy</div>
+      <div class="doc-about">
+        <div class="doc-about-title">Почему выбирают нас</div>
+        Частное учреждение «Samruk Business Academy» основано в 2012 году как корпоративная бизнес-академия Фонда Национального Благосостояния «Самрук-Қазына». За годы работы Академия выросла в ведущий провайдер корпоративного обучения в Казахстане.<br><br>
+        <strong>Наши преимущества:</strong><br>
+        ✔ Более 500 реализованных обучающих проектов для крупнейших компаний страны<br>
+        ✔ Команда из 40+ сертифицированных тренеров и бизнес-консультантов (PMP, ICF, MBA)<br>
+        ✔ Разработка программ под конкретные задачи и корпоративную культуру компании<br>
+        ✔ Международные стандарты обучения, адаптированные под казахстанский контекст<br>
+        ✔ Сертификаты SBA признаются ведущими работодателями Казахстана
+      </div>
+
+      <div class="doc-section-head">Контактная информация</div>
+      <div class="doc-contacts">
+        <div class="doc-contact-item"><span class="doc-contact-icon">📍</span><span>Республика Казахстан, 010000, г. Астана, пр. Мәңгілік Ел, 55/20</span></div>
+        <div class="doc-contact-item"><span class="doc-contact-icon">📞</span><span>+7 (7172) 55-00-00<br>+7 (7172) 55-00-01</span></div>
+        <div class="doc-contact-item"><span class="doc-contact-icon">✉</span><span>info@sba.kz<br>training@sba.kz</span></div>
+        <div class="doc-contact-item"><span class="doc-contact-icon">🌐</span><span>www.sba.kz</span></div>
+      </div>
+
+      ${validityDate ? `<p class="validity-note">⏳ Настоящее коммерческое предложение действительно до <strong>${validityDate}</strong> (${s.fValidity} дней).</p>` : ''}
+
+      <div class="doc-sign">
+        <div class="doc-sign-block">
+          <strong>Директор ЧУ «Samruk Business Academy»</strong>
+          <div class="doc-sign-line"></div>
+          <div>Мырзахан Сейткали</div>
+          <div style="color:var(--muted);font-size:11px">${formatDate(s.fDate)}</div>
+        </div>
+        <div class="doc-sign-block" style="text-align:right">
+          <strong>М.П.</strong>
+          <div style="width:90px;height:90px;border:2px dashed var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--border);font-size:11px;margin-left:auto">Печать</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-footer">
+      <span>ЧУ «Samruk Business Academy» | БИН: 120 840 009 214</span>
+      <span>Лицензия МОН РК №000001 | <a href="#">www.sba.kz</a></span>
+    </div>
+  `;
+
+  document.getElementById('docPreview').innerHTML = html;
+}
+
+function htmlEsc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function detectGender(name) {
+  const parts = name.trim().split(/\s+/);
+  const first = parts[1] || parts[0] || '';
+  if (first.match(/а$|я$|ья$|ела$|ина$|ана$|ова$/i)) return 'ая';
+  return 'ый';
+}
+
+// ── SAVE / RESET ──
+function saveData() {
+  const data = { state: getState(), services };
+  localStorage.setItem('sba_kp_state', JSON.stringify(data));
+  showToast('Данные сохранены в браузере', 'success');
+}
+
+function resetData() {
+  if (!confirm('Сбросить все данные? Это действие нельзя отменить.')) return;
+  localStorage.removeItem('sba_kp_state');
+  services = [];
+  const ids = ['fCompany','fContact','fPosition','fKpNum','fDate','fEventType','fTopic','fTrainer','fPeriod','fVenue','fDuration','fParticipants','fProgram','fNotes','fValidity'];
+  ids.forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  renderServicesForm();
+  render();
+  showToast('Данные сброшены', 'error');
+}
+
+// ── EXPORTS ──
+function exportPDF() {
+  showToast('Открывается диалог печати PDF…', 'success');
+  setTimeout(() => window.print(), 400);
+}
+
+function exportWord() {
+  const s = getState();
+  const docHtml = document.getElementById('docPreview').innerHTML;
+  const full = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
+<style>
+body{font-family:'Times New Roman',serif;font-size:12pt;color:#000;margin:2cm;}
+table{width:100%;border-collapse:collapse;margin:10pt 0;}
+th{background:#1a3a5c;color:#fff;padding:6pt 8pt;font-size:10pt;}
+td{padding:6pt 8pt;border-bottom:1pt solid #ccc;}
+.doc-header{background:#1a3a5c;color:#fff;padding:16pt;margin-bottom:16pt;}
+.doc-title{text-align:center;font-size:16pt;font-weight:bold;text-transform:uppercase;border-bottom:3pt solid #c8a84b;padding-bottom:8pt;margin-bottom:12pt;}
+.doc-total{background:#1a3a5c;color:#fff;padding:10pt;display:flex;justify-content:space-between;}
+.doc-section-head{font-size:11pt;font-weight:bold;text-transform:uppercase;border-bottom:1pt solid #ccc;margin:16pt 0 8pt;color:#1a3a5c;}
+</style>
+</head><body>${docHtml}</body></html>`;
+
+  const blob = new Blob([full], { type: 'application/msword;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `КП_${s.fKpNum || 'SBA'}_${s.fCompany || 'документ'}.doc`.replace(/[<>:"/\\|?*]/g,'_');
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Документ Word скачан', 'success');
+}
+
+function exportExcel() {
+  const s = getState();
+  const total = calcTotal();
+
+  const rows = [
+    ['КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ'],
+    [''],
+    ['№ КП', s.fKpNum || ''],
+    ['Дата', formatDate(s.fDate)],
+    [''],
+    ['ПОЛУЧАТЕЛЬ'],
+    ['Компания', s.fCompany],
+    ['Контактное лицо', s.fContact],
+    ['Должность', s.fPosition],
+    [''],
+    ['МЕРОПРИЯТИЕ'],
+    ['Тип', s.fEventType],
+    ['Тема', s.fTopic],
+    ['Тренер / Спикер', s.fTrainer],
+    ['Период проведения', s.fPeriod],
+    ['Место проведения', s.fVenue],
+    ['Продолжительность', s.fDuration],
+    ['Участников', s.fParticipants],
+    [''],
+    ['СТОИМОСТЬ УСЛУГ'],
+    ['Наименование услуги', 'Количество', 'Цена за единицу (KZT)', 'Сумма (KZT)'],
+    ...services.map(sv => {
+      const qty = parseFloat(sv.qty) || 0;
+      const price = parseFloat(String(sv.price).replace(/\s/g,'')) || 0;
+      return [sv.name, qty, price, qty * price];
+    }),
+    ['', '', 'ИТОГО:', total],
+    [''],
+    ['ПРИМЕЧАНИЯ'],
+    [s.fNotes || ''],
+  ];
+
+  // Build CSV
+  const csv = rows.map(r =>
+    r.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(';')
+  ).join('\r\n');
+
+  const bom = '﻿';
+  const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `КП_${s.fKpNum || 'SBA'}_${s.fCompany || 'документ'}.csv`.replace(/[<>:"/\\|?*]/g,'_');
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Excel (CSV) файл скачан', 'success');
+}
+
+// ── TOAST ──
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── START ──
+init();
+</script>
+</body>
+</html>
